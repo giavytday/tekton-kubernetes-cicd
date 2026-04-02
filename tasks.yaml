@@ -1,0 +1,18 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: checkout
+spec:
+  params:
+    - name: repo-url
+      type: string
+    - name: branch
+      type: string
+  steps:
+    - name: clone
+      image: bitnami/git:2.43.0  # FIX: Use a specific, immutable version
+      securityContext:           # FIX: Run as a non-root user
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+      command: [git]
+      args: ["clone", "--branch", "$(params.branch)", "$(params.repo-url)", "."]
